@@ -4,7 +4,7 @@ import { tools } from "./tools/index.js";
 
 export const server = new McpServer({
   name: "Parliament Poland MCP Server",
-  version: "2.1.0",
+  version: "2.1.1",
 });
 
 /** Every tool only reads public data from the Sejm API. */
