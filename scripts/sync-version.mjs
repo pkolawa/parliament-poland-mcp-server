@@ -5,10 +5,19 @@ import { readFileSync, writeFileSync } from "fs";
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 const version = pkg.version;
 
+// The version literal passed to `new McpServer({ name, version })`.
+const SERVER_VERSION = /(new McpServer\(\{[^}]*?\bversion:\s*)(["'])[^"']*\2/;
+
 const serverTs = readFileSync("src/server.ts", "utf8");
+if (!SERVER_VERSION.test(serverTs)) {
+  console.error(
+    "sync-version: no `version` literal found in the McpServer options of src/server.ts; nothing was synced"
+  );
+  process.exit(1);
+}
 writeFileSync(
   "src/server.ts",
-  serverTs.replace(/version:\s*"[^"]*"/, `version: "${version}"`)
+  serverTs.replace(SERVER_VERSION, (_match, prefix, quote) => `${prefix}${quote}${version}${quote}`)
 );
 
 const serverJson = JSON.parse(readFileSync("server.json", "utf8"));
